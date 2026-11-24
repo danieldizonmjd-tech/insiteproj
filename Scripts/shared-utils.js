@@ -1,10 +1,5 @@
-/**
- * InSite Shared Utilities
- * Single source of truth for common functions used across the app.
- * Loaded before all other app scripts.
- */
+// Shared helpers for the map, comparison, and statistics pages.
 
-// --- Atlanta Metro Employment Centers (canonical list) ---
 const ATLANTA_EMPLOYMENT_CENTERS = [
   { id: 'downtown',      name: 'Downtown Atlanta',       lat: 33.749, lng: -84.388, icon: 'fa-city',            jobs: '~80K' },
   { id: 'midtown',       name: 'Midtown',                lat: 33.784, lng: -84.383, icon: 'fa-building',        jobs: '~100K' },
@@ -18,31 +13,32 @@ const ATLANTA_EMPLOYMENT_CENTERS = [
   { id: 'alpharetta',    name: 'Alpharetta / N. Fulton', lat: 34.075, lng: -84.294, icon: 'fa-map-marker-alt',  jobs: '~65K' }
 ];
 
-// --- Haversine Distance (single implementation) ---
+// Great-circle distance in miles.
 function haversineDistance(lat1, lng1, lat2, lng2) {
-  const R = 3959;
+  const earthRadiusMiles = 3959;
   const toRad = deg => deg * (Math.PI / 180);
   const dLat = toRad(lat2 - lat1);
   const dLng = toRad(lng2 - lng1);
   const a = Math.sin(dLat / 2) ** 2 +
             Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLng / 2) ** 2;
-  return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+  return earthRadiusMiles * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
 }
 
-// --- Percentile Rank Calculator ---
 function getPercentileRank(value, metric, higherIsBetter = true) {
-  if (!window.allZipCodes || window.allZipCodes.length === 0) return 50;
-  const allValues = window.allZipCodes
-    .map(z => window.zipData[z]?.[metric])
-    .filter(v => v != null && !isNaN(v) && v > 0)
-    .sort((a, b) => a - b);
-  if (allValues.length === 0) return 50;
-  const rank = allValues.filter(v => v <= value).length;
-  const percentile = Math.round((rank / allValues.length) * 100);
+  const zipCodes = window.allZipCodes;
+  if (!zipCodes?.length) return 50;
+
+  // Use the midpoint when the dataset has no usable values for this metric.
+  const values = zipCodes
+    .map(zip => window.zipData[zip]?.[metric])
+    .filter(candidate => candidate != null && !isNaN(candidate) && candidate > 0);
+  if (values.length === 0) return 50;
+
+  const atOrBelow = values.filter(candidate => candidate <= value).length;
+  const percentile = Math.round((atOrBelow / values.length) * 100);
   return higherIsBetter ? percentile : (100 - percentile);
 }
 
-// --- Grade from Score ---
 function getGradeFromScore(score) {
   if (score >= 90) return { letter: 'A+', color: '#10b981', label: 'Excellent' };
   if (score >= 80) return { letter: 'A', color: '#22c55e', label: 'Great' };
@@ -52,7 +48,6 @@ function getGradeFromScore(score) {
   return { letter: 'F', color: '#ef4444', label: 'Poor' };
 }
 
-// --- Value Formatters ---
 const ValueFormatters = {
   currency: v => {
     if (v == null || isNaN(v)) return 'N/A';
@@ -80,7 +75,6 @@ const ValueFormatters = {
   }
 };
 
-// --- Pro Tier Check ---
 function isPro() {
   // Check Firestore-backed user profile first
   if (window.userProfile && (window.userProfile.tier === 'professional' || window.userProfile.tier === 'enterprise')) {
@@ -90,7 +84,6 @@ function isPro() {
   return localStorage.getItem('insitePro') === 'true';
 }
 
-// --- Shared ApexCharts Theme ---
 const CHART_THEME = {
   colors: ['#0d9488', '#f59e0b', '#60a5fa', '#c084fc', '#34d399', '#fbbf24', '#f87171', '#38bdf8'],
   chart: {
@@ -125,15 +118,22 @@ function applyChartTheme(options) {
     chart: { ...CHART_THEME.chart, ...(options.chart || {}) },
     grid: { ...CHART_THEME.grid, ...(options.grid || {}) },
     tooltip: { ...CHART_THEME.tooltip, ...(options.tooltip || {}) },
-    xaxis: { ...CHART_THEME.xaxis, ...(options.xaxis || {}), labels: { ...CHART_THEME.xaxis.labels, ...(options.xaxis?.labels || {}) } },
-    yaxis: { ...CHART_THEME.yaxis, ...(options.yaxis || {}), labels: { ...CHART_THEME.yaxis.labels, ...(options.yaxis?.labels || {}) } },
+    xaxis: {
+      ...CHART_THEME.xaxis,
+      ...options.xaxis,
+      labels: { ...CHART_THEME.xaxis.labels, ...options.xaxis?.labels }
+    },
+    yaxis: {
+      ...CHART_THEME.yaxis,
+      ...options.yaxis,
+      labels: { ...CHART_THEME.yaxis.labels, ...options.yaxis?.labels }
+    },
     colors: options.colors || CHART_THEME.colors,
     dataLabels: { ...CHART_THEME.dataLabels, ...(options.dataLabels || {}) },
     stroke: { ...CHART_THEME.stroke, ...(options.stroke || {}) }
   };
 }
 
-// --- Safe DOM Helpers ---
 function safeText(id, val) {
   const el = document.getElementById(id);
   if (el) el.textContent = val ?? '';
