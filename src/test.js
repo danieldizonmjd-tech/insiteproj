@@ -3,14 +3,7 @@
  * Run with: node --experimental-vm-modules src/test.js
  */
 
-import { 
-  ScoringEngine, 
-  mockDataProvider, 
-  trendAnalyzer,
-  formatCurrency,
-  formatPercent,
-  createNeighborhoodRandom
-} from './index.js';
+import { ScoringEngine, mockDataProvider, trendAnalyzer, formatCurrency, formatPercent, createNeighborhoodRandom } from './index.js';
 
 console.log('='.repeat(60));
 console.log('InSite Core Modules Test');
