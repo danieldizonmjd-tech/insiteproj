@@ -62,5 +62,5 @@ keys.json
 *.sql
 local-config.php
 
-# Claude Code temp files
+# Temporary files
 tmpclaude-*

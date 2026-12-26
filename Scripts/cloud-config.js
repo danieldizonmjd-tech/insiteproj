@@ -1,19 +1,7 @@
-/**
- * InSite Google Cloud Storage Configuration
- * 
- * This file provides easy access to all cloud-hosted data files.
- * Include this in your HTML: <script src="cloud-config.js"></script>
- */
-
 const INSITE_CLOUD_CONFIG = {
   // Base URL for all cloud storage files
   BASE_URL: 'https://storage.googleapis.com/insite-data-storage',
-  
-  /**
-   * Get full URL for a cloud storage file
-   * @param {string} path - Path relative to bucket root
-   * @returns {string} Full URL
-   */
+
   getUrl(path) {
     return `${this.BASE_URL}/${path}`;
   },
@@ -115,12 +103,7 @@ const INSITE_CLOUD_CONFIG = {
   // ========================================
   // HELPER FUNCTIONS
   // ========================================
-  
-  /**
-   * Load GeoJSON data from cloud storage
-   * @param {string} path - Path to GeoJSON file
-   * @returns {Promise<Object>} Parsed GeoJSON data
-   */
+
   async loadGeoJson(path) {
     const url = this.getUrl(path);
     const response = await fetch(url);
@@ -129,12 +112,7 @@ const INSITE_CLOUD_CONFIG = {
     }
     return await response.json();
   },
-  
-  /**
-   * Load text file (e.g., GTFS .txt files) from cloud storage
-   * @param {string} path - Path to text file
-   * @returns {Promise<string>} File contents as text
-   */
+
   async loadText(path) {
     const url = this.getUrl(path);
     const response = await fetch(url);
@@ -143,12 +121,7 @@ const INSITE_CLOUD_CONFIG = {
     }
     return await response.text();
   },
-  
-  /**
-   * Load and parse GTFS CSV file
-   * @param {string} path - Path to GTFS .txt file
-   * @returns {Promise<Array>} Array of objects (parsed CSV)
-   */
+
   async loadGTFS(path) {
     const text = await this.loadText(path);
     const lines = text.trim().split('\n');
@@ -165,48 +138,6 @@ const INSITE_CLOUD_CONFIG = {
   }
 };
 
-// ========================================
-// USAGE EXAMPLES
-// ========================================
-
-/*
-
-// Example 1: Load ZIP codes into Google Maps
-map.data.loadGeoJson(
-  INSITE_CLOUD_CONFIG.getUrl(INSITE_CLOUD_CONFIG.ZIP_CODES.GEORGIA_ENRICHED)
-);
-
-// Example 2: Load parks data
-const parksUrl = INSITE_CLOUD_CONFIG.getUrl(INSITE_CLOUD_CONFIG.PARKS.ATLANTA);
-fetch(parksUrl)
-  .then(response => response.json())
-  .then(data => {
-    console.log('Atlanta Parks:', data);
-  });
-
-// Example 3: Load MARTA routes
-INSITE_CLOUD_CONFIG.loadGeoJson(INSITE_CLOUD_CONFIG.TRANSIT.MARTA_ROUTES)
-  .then(routes => {
-    console.log('MARTA Routes:', routes);
-  });
-
-// Example 4: Load GTFS stops data
-INSITE_CLOUD_CONFIG.loadGTFS(INSITE_CLOUD_CONFIG.TRANSIT.MARTA_GTFS.STOPS)
-  .then(stops => {
-    console.log('MARTA Stops:', stops);
-    // stops is an array of objects with stop_id, stop_name, stop_lat, stop_lon, etc.
-  });
-
-// Example 5: Batch load multiple files
-Promise.all([
-  INSITE_CLOUD_CONFIG.loadGeoJson(INSITE_CLOUD_CONFIG.PARKS.ATLANTA),
-  INSITE_CLOUD_CONFIG.loadGeoJson(INSITE_CLOUD_CONFIG.TRANSIT.MARTA_ROUTES),
-  INSITE_CLOUD_CONFIG.loadGTFS(INSITE_CLOUD_CONFIG.TRANSIT.MARTA_GTFS.STOPS)
-]).then(([parks, routes, stops]) => {
-  console.log('All data loaded!', { parks, routes, stops });
-});
-
-*/
 
 // Export for use in modules (optional)
 if (typeof module !== 'undefined' && module.exports) {

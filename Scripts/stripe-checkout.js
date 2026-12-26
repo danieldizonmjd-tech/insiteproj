@@ -7,10 +7,6 @@
  */
 
 const StripeCheckout = {
-  // Stripe publishable key (safe for client-side)
-  // Replace with your actual publishable key from Stripe Dashboard
-  publishableKey: 'pk_live_YOUR_STRIPE_PUBLISHABLE_KEY',
-
   // Stripe Payment Link URLs (create these in Stripe Dashboard)
   // Replace with your actual Payment Link URLs
   paymentLinks: {
@@ -138,15 +134,7 @@ const StripeCheckout = {
         showToast('Unable to open subscription management. Please try again.', 'error');
       }
     }
-  },
-
-  /**
-   * Check if Stripe.js is loaded and available.
-   */
-  isStripeLoaded() {
-    return typeof Stripe !== 'undefined';
   }
 };
 
-// Export globally
 window.StripeCheckout = StripeCheckout;
