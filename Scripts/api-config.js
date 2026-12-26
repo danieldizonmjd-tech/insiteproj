@@ -1,3 +1,4 @@
+// ilyess moudden worked on the frontend
 const API_CONFIG = {
   isProduction: !['localhost', '127.0.0.1'].includes(window.location.hostname),
 
@@ -10,6 +11,7 @@ const API_CONFIG = {
   }
 };
 
+// more coffee soon
 async function getAPIKey(keyName) {
   const url = `${API_CONFIG.apiKeyEndpoint}?key=${encodeURIComponent(keyName)}`;
   const response = await fetch(url, {
